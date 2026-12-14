@@ -29,7 +29,7 @@ rv32emu/
   rv32_data/
     Image                      -- ядро Linux 6.8-rc1 rv32nommu + rootfs (2,5 МБ)
     rv32fetch.sh               -- neofetch-подобный скрипт на busybox sh
-    doom_ascii                 -- RV32 bFLT ASCII-рейкастер (готовый бинарник)
+    doom_ascii                 -- RV32 bFLT ASCII-рейкастер (экспериментальный бинарник)
     doom_ascii.elf             -- тот же бинарник в формате ELF (для отладки)
   tools/
     doom_ascii.c               -- исходник рейкастера (freestanding, только syscalls)
@@ -45,7 +45,7 @@ rv32emu/
 C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 ```
 
-Перезапустите Garry's Mod
+Перезапустите Garry's Mod (желательно с флагом `-mcp`, если используете `gmod-mcp`).
 
 ## Запуск
 
@@ -64,7 +64,7 @@ C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 | Get URL | скачать raw-файл из интернета в гостя (`http.Fetch`) |
 | Upload... | загрузить локальный файл (из `data/` или GAME-пути) |
 | Neofetch | загрузить и запустить `rv32fetch.sh` |
-| DOOM | загрузить и запустить `rv32_data/doom_ascii` |
+| DOOM | загрузить и запустить `rv32_data/doom_ascii` *(экспериментально, работает нестабильно)* |
 | Speed | бюджет CPU на кадр; `MAX` — без ограничения |
 | Close | закрыть окно |
 
@@ -76,7 +76,7 @@ C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 | `rv32get <url>` | скачать файл в `/tmp` гостя |
 | `rv32upload <путь>` | загрузить локальный файл в `/tmp` гостя |
 | `rv32fetch` | запустить neofetch-скрипт |
-| `rv32doom` | запустить ASCII-рейкастер |
+| `rv32doom` | запустить ASCII-рейкастер *(работает криво / может не запускаться)* |
 | `rv32budget <мс>` | `0` — без ограничения (по умолчанию), положительное значение — адаптивный бюджет |
 | `rv32max <n>` | жёсткий лимит инструкций за кадр в режиме MAX (от 1 000 до 200 000 000, по умолчанию — 20 000 000) |
 
@@ -110,8 +110,11 @@ C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 7. **Терминал:** шрифт `Consolas`, сетка ~111×29; подмножество VT100, 500 строк
    scrollback, альтернативный экран, цвета SGR 30–37/90–97. 256-цветный режим и truecolor
    игнорируются.
-8. **DOOM** — компактный ASCII-рейкастер, а не полноценный порт `doomgeneric`: последнему
-   нужны `libc`, `termios`, 24-битный цвет и WAD-файл. Демо вращается самостоятельно, управление не предусмотрено.
+8. **DOOM (работает крайне нестабильно / не запускается).** Попытка сделать компактный
+   freestanding ASCII-рейкастер (полноценный порт `doomgeneric` невозможен из-за отсутствия
+   `libc`, `termios`, 24-битного цвета и WAD-файла). На практике демо работает очень криво,
+   нередко ломается или вообще не стартует — на текущем этапе доработка заброшена и оставлена
+   «как есть».
 
 ---
 
@@ -185,8 +188,8 @@ C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 - Обновлён `README.md`: добавлены баг-лог и описание подводных камней.
 
 ### 2026-12-14 — v0.3 «DOOM on RV32»
-- Добавлена команда `rv32doom` и кнопка **DOOM**: ASCII-рейкастер скомпилирован под RV32IMA.
-- Написаны `tools/doom_ascii.c`, `build.ps1`, `make_flat.py`.
+- Добавлена команда `rv32doom` и кнопка **DOOM**: прототип ASCII-рейкастера под RV32IMA *(экспериментальная фича: работает крайне нестабильно или не запускается, доработка отложена)*.
+- Добавлены `tools/doom_ascii.c`, `build.ps1`, `make_flat.py`.
 - Реализована конвертация ELF → bFLT; исправлены абсолютные инструкции `lui`, переполнение `fb` и kernel panic.
 - Добавлена команда `rv32budget <мс>` и кнопка Speed.
 
@@ -211,5 +214,7 @@ C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 - **Facepunch** — за GMod Wiki и runtime-интроспекцию API (`api_search`), без которой несколько несуществующих методов были бы приняты на веру.
 
 ## Лицензия
+
+- **Код эмулятора, UI и утилит** (`lua/`, `tools/`): лицензия **MIT** (на основе [cnlohr/mini-rv32ima](https://github.com/cnlohr/mini-rv32ima) и [misaalanshori/mini-rv32ima_lua](https://github.com/misaalanshori/mini-rv32ima_lua)).
 
 Код порта распространяется на условиях исходного проекта (MIT для ядра `mini-rv32ima`). Образ Linux распространяется по лицензии GPL-3.0 (см. репозиторий `cnlohr/mini-rv32ima-images`).
