@@ -45,7 +45,7 @@ rv32emu/
 C:\Steam\steamapps\common\GarrysMod\garrysmod\addons\rv32emu\
 ```
 
-Перезапустите Garry's Mod (желательно с флагом `-mcp`, если используете `gmod-mcp`).
+Перезапустите Garry's Mod
 
 ## Запуск
 
