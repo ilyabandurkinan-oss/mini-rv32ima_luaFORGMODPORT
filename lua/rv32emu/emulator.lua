@@ -82,6 +82,15 @@ function M.New(term, image_data, options)
 		error(string.format("Kernel image (%d bytes) does not fit into %d bytes of RAM", image_bytes, ram_amt))
 	end
 
+	-- Bad Apple frame stream. Dropping it straight into guest RAM avoids
+	-- pushing ~350 KiB through the (very slow) emulated UART. The tiny
+	-- freestanding player reads it from guest address 0x81000000.
+	local BADAPPLE_OFFSET = 0x01000000
+	local badapple = file.Read("rv32_data/badapple.dat", "GAME")
+	if badapple and #badapple > 32 and ram_amt >= BADAPPLE_OFFSET + #badapple then
+		rv32.load_image(mem, badapple, BADAPPLE_OFFSET)
+	end
+
 	-- -----------------------------------------------------------------------
 	-- DTB setup
 	-- -----------------------------------------------------------------------

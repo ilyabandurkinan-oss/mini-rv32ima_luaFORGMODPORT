@@ -82,6 +82,7 @@ function PANEL:Init()
 	end)
 	add_button("Neofetch", 78, function() self:Neofetch() end)
 	add_button("DOOM", 58, function() self:Doom() end)
+	add_button("BAD APPLE", 82, function() self:BadApple() end)
 	self.btn_speed = add_button("Speed: MAX", 88, function()
 		Derma_StringRequest("CPU budget", "Max CPU time per game frame (ms).\n2 = gentle, 8 = default, 30 = fast but may drop FPS.\n0 = uncapped (MAX_CHUNK per frame).",
 			tostring(self.budget_ms or M.FrameBudgetMs), function(v) self:SetBudget(tonumber(v)) end)
@@ -279,6 +280,27 @@ function PANEL:Doom()
 	end)
 end
 
+-- Upload and run the tiny RV32 player; the frame stream itself is already in
+-- guest RAM at 0x81000000 (loaded by emulator.lua at boot).
+function PANEL:BadApple()
+	local data = upload.ReadFile("rv32_data/badapple_ascii")
+	if not data then
+		self.status:SetText("rv32_data/badapple_ascii not found")
+		return
+	end
+	self.status:SetText("Uploading BAD APPLE player (" .. #data .. " bytes)...")
+	upload.Upload(self.term, data, "/tmp/badapple", true, function(ok, res)
+		if not ok then
+			self.status:SetText("Upload failed: " .. tostring(res))
+			return
+		end
+		local cmd = "/tmp/badapple\n"
+		for i = 1, #cmd do self.term:PushByte(string.byte(cmd, i)) end
+		self.status:SetText("BAD APPLE playing (80x28, 15 fps, ~3m52s)")
+		self.term:RequestFocus()
+	end)
+end
+
 function PANEL:OnClose()
 	if M.ActiveFrame == self then M.ActiveFrame = nil end
 end
@@ -383,6 +405,11 @@ end
 function M.Doom()
 	if not IsValid(M.ActiveFrame) then M.Open() end
 	if IsValid(M.ActiveFrame) then M.ActiveFrame:Doom() end
+end
+
+function M.BadApple()
+	if not IsValid(M.ActiveFrame) then M.Open() end
+	if IsValid(M.ActiveFrame) then M.ActiveFrame:BadApple() end
 end
 
 function M.SetBudget(ms)

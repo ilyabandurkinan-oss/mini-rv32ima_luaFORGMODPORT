@@ -41,6 +41,12 @@ if CLIENT then
 		ui.Doom()
 	end)
 
+	-- Upload and run the Bad Apple!! ASCII player (frame stream lives in RAM).
+	concommand.Add("rv32badapple", function(ply, cmd, args)
+		ui = ui or include("rv32emu/ui.lua")
+		ui.BadApple()
+	end)
+
 	-- CPU budget per game frame in milliseconds (0 = uncapped).
 	concommand.Add("rv32budget", function(ply, cmd, args)
 		ui = ui or include("rv32emu/ui.lua")
